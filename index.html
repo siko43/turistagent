@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saga – Polar Ridge Adventures</title>
+  <meta name="description" content="A multilingual voice and chat booking agent built on ElevenLabs Agents and Cal.com.">
+  <style>
+    :root {
+      --bg: #f4f6f8; --card: #ffffff; --text: #16202a; --muted: #5b6875;
+      --accent: #2f7d6d; --border: #dde3e8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0e1620; --card: #16212d; --text: #e6edf3; --muted: #9aa8b5; --accent: #5cc8a8; --border: #26333f; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 16px 120px; }
+    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; margin: 0; }
+    h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.15; margin: 8px 0 16px; }
+    p.lead { font-size: 18px; color: var(--muted); margin: 0 0 28px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+    .card h2 { font-size: 17px; margin: 0 0 8px; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .try { border-left: 4px solid var(--accent); }
+    code { font-size: 14px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+    a { color: var(--accent); }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); text-decoration: none; font-weight: 600; }
+    footer { color: var(--muted); font-size: 14px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Portfolio project · ElevenLabs Agents + Cal.com</p>
+  <h1>Meet Saga, the booking agent for Polar Ridge Adventures</h1>
+  <p class="lead">Polar Ridge Adventures is a made-up tour company in Kiruna, Swedish Lapland. Saga answers questions,
+    checks real availability and books tours, by voice or chat, in English, Swedish or German.</p>
+
+  <div class="card try">
+    <h2>Try it</h2>
+    <p style="margin:0">Open the widget in the bottom-right corner and talk or type. Some things to ask:</p>
+    <ul>
+      <li>"How much is the Northern Lights Hunt for two adults?"</li>
+      <li>"Vad ska jag ha på mig på hundspannsturen?"</li>
+      <li>"Gibt es nächste Woche freie Termine für die Schneemobil-Safari?"</li>
+      <li>"I'd like to talk to a human."</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>What it does</h2>
+    <ul>
+      <li>Answers from a knowledge base (tours, prices, rules) and says so when it doesn't know.</li>
+      <li>Detects the customer's language and switches between English, Swedish and German.</li>
+      <li>Checks open times and creates bookings in Cal.com through two webhook tools.</li>
+      <li>Hands over to a human by collecting name and email when it can't help.</li>
+      <li>Is tested with 10 simulated conversations that are scored against expected behaviour.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Note</h2>
+    <p style="margin:0">Bookings made here are real entries in a demo Cal.com calendar. Please use a test email address.
+      Polar Ridge Adventures does not exist, so no one will show up with huskies.</p>
+  </div>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/GITHUB_USER/turistagent">Source code on GitHub</a>
+    <a class="btn" href="https://github.com/GITHUB_USER/turistagent/blob/main/results.md">Test results</a>
+  </div>
+
+  <footer>Built by Sixten Sundbom Lindgren.</footer>
+</main>
+
+<elevenlabs-convai agent-id="AGENT_ID"></elevenlabs-convai>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+</body>
+</html>
