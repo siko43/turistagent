@@ -11,12 +11,69 @@ from common import (CAL_VERSION_BOOKINGS, CAL_VERSION_SLOTS, ROOT, el, env,
 
 AGENT_NAME = "Saga - Polar Ridge Adventures"
 TIMEZONE = "Europe/Stockholm"
-FIRST_MESSAGE = "Hi, this is Saga at Polar Ridge Adventures. How can I help you?"
+# The greeting says Saga is an AI (transparency duty in the EU AI Act, article 50).
+FIRST_MESSAGE = "Hi, this is Saga, the AI assistant at Polar Ridge Adventures. How can I help you?"
 LANGUAGES = {
-    "sv": "Hej, det här är Saga på Polar Ridge Adventures. Hur kan jag hjälpa dig?",
-    "de": "Hallo, hier ist Saga von Polar Ridge Adventures. Wie kann ich Ihnen helfen?",
+    "sv": "Hej, det här är Saga, AI-assistenten på Polar Ridge Adventures. Hur kan jag hjälpa dig?",
+    "de": "Hallo, hier ist Saga, die KI-Assistentin von Polar Ridge Adventures. Wie kann ich Ihnen helfen?",
 }
 SECRET_NAME = "calcom_authorization"
+
+# Swedish texts for the ElevenLabs widget (platform_settings.widget.text_contents). Unset keys keep ElevenLabs' default.
+WIDGET_TEXTS = {
+    "main_label": "Behöver du hjälp?",
+    "start_call": "Starta samtal",
+    "start_chat": "Starta chatt",
+    "new_call": "Nytt samtal",
+    "resume_call": "Fortsätt samtalet",
+    "end_call": "Avsluta",
+    "end_chat": "Avsluta chatten",
+    "mute_microphone": "Stäng av mikrofonen",
+    "change_language": "Byt språk",
+    "collapse": "Fäll ihop",
+    "expand": "Fäll ut",
+    "expand_widget": "Öppna",
+    "collapse_widget": "Stäng",
+    "dismiss": "Stäng",
+    "open_chat": "Öppna chatten",
+    "copied": "Kopierat",
+    "accept_terms": "Godkänn",
+    "dismiss_terms": "Avbryt",
+    "end_call_confirmation_title": "Avsluta samtalet?",
+    "end_chat_confirmation_title": "Avsluta chatten?",
+    "end_call_confirm": "Avsluta",
+    "cancel_end_confirmation": "Avbryt",
+    "listening_status": "Lyssnar",
+    "speaking_status": "Pratar",
+    "connecting_status": "Ansluter",
+    "reconnecting_status": "Återansluter",
+    "chatting_status": "Chattar",
+    "input_label": "Meddelande",
+    "input_placeholder": "Skriv ett meddelande",
+    "input_placeholder_text_only": "Skriv ett meddelande",
+    "input_placeholder_new_conversation": "Skriv för att börja",
+    "user_ended_conversation": "Du avslutade samtalet",
+    "agent_ended_conversation": "Saga avslutade samtalet",
+    "conversation_id": "Samtals-ID",
+    "error_occurred": "Något gick fel",
+    "copy_id": "Kopiera ID",
+    "send_message": "Skicka",
+    "text_mode": "Text",
+    "voice_mode": "Röst",
+    "voice_mode_label": "Röstläge",
+    "text_mode_label": "Textläge",
+    "switched_to_text_mode": "Bytte till text",
+    "switched_to_voice_mode": "Bytte till röst",
+    "copy": "Kopiera",
+    "typing_indicator": "Saga skriver",
+    "thinking_status": "Tänker",
+}
+
+# Cost guard. LLM picked from ElevenLabs' own price list (POST /v1/convai/llm-usage/calculate, 2026-11-30):
+# fast, good at tool calls, and close to the cheapest non-reasoning models.
+LLM = "claude-haiku-5-5"
+MAX_DURATION_SECONDS = 90
+SILENCE_END_CALL_SECONDS = 10
 
 
 def ensure_secret(ids):
@@ -145,6 +202,7 @@ def agent_body(ids, tool_ids, kb):
                 "language": "en",
                 "prompt": {
                     "prompt": system_prompt(ids),
+                    "llm": LLM,
                     "timezone": TIMEZONE,
                     "tool_ids": tool_ids,
                     "knowledge_base": [{"type": "text", "name": kb["name"], "id": kb["id"], "usage_mode": "prompt"}],
@@ -156,6 +214,12 @@ def agent_body(ids, tool_ids, kb):
                     },
                 },
             },
+            # Flash v2: fastest TTS model (ElevenLabs requires turbo or flash v2 for English agents; the sv/de presets
+            # switch to the multilingual v2.5 model automatically). It does not use audio tags like [warm]
+            # (with the default eleven_v4_turbo the LLM wrote tags like [warm] into the reply text).
+            "tts": {"model_id": "eleven_flash_v2"},
+            "conversation": {"max_duration_seconds": MAX_DURATION_SECONDS},
+            "turn": {"silence_end_call_timeout": SILENCE_END_CALL_SECONDS},
             "language_presets": {
                 code: {"overrides": {"agent": {"language": code, "first_message": text}}}
                 for code, text in LANGUAGES.items()
@@ -163,9 +227,18 @@ def agent_body(ids, tool_ids, kb):
         },
         "platform_settings": {
             "auth": {"enable_auth": False},
-            "widget": {"text_input_enabled": True, "supports_text_only": True, "language_selector": True},
+            "widget": {"text_input_enabled": True, "supports_text_only": True, "language_selector": True,
+                       "text_contents": WIDGET_TEXTS},
         },
     }
+
+
+def save_env(name, value):
+    """Set NAME=value in .env without touching (or printing) the other lines."""
+    path = ROOT / ".env"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = [l for l in lines if not l.startswith(f"{name}=")] if any(l.startswith(f"{name}=") for l in lines) else lines
+    path.write_text("\n".join(lines + [f"{name}={value}"]) + "\n", encoding="utf-8")
 
 
 def main():
@@ -184,6 +257,7 @@ def main():
     else:
         ids["agent_id"] = el("POST", "/convai/agents/create", json=body)["agent_id"]
         print(f"created agent {ids['agent_id']}")
+    save_env("ELEVENLABS_AGENT_ID", ids["agent_id"])
 
     # Remove the old knowledge base document after the agent points to the new one.
     if kb.get("previous_id"):
