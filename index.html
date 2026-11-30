@@ -50,6 +50,8 @@
     .pass { color: var(--ok); } .incomplete { color: var(--warn); }
     .note { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
     .contact p { margin: 0; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+    .links a { font-weight: 600; }
     a { color: var(--accent); }
     footer { color: var(--muted); font-size: 14px; }
     @media (max-width: 520px) {
@@ -109,6 +111,15 @@
       </table>
       <p class="note">Simulerade samtal i ElevenLabs testverktyg, bedömda mot förväntat beteende och kontrollerade
         verktygsanrop. Bokningarna i testerna är simulerade, så inga riktiga bokningar skapas.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Källkod</h2>
+    <div class="card links">
+      <a href="https://github.com/siko43/turistagent">Repot på GitHub</a>
+      <a href="https://github.com/siko43/turistagent/blob/master/results.md">Fullständiga testresultat</a>
+      <a href="https://github.com/siko43/turistagent/tree/master/transcripts">Alla testsamtal</a>
     </div>
   </section>
 

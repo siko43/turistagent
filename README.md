@@ -6,8 +6,9 @@ Swedish and German, and hands over to a human when she can't help.
 
 Built with the [ElevenLabs Agents Platform](https://elevenlabs.io/docs/eleven-agents/overview) and the [Cal.com API v2](https://cal.com/docs/api-reference/v2/introduction).
 
-**Talk to Saga:** https://elevenlabs.io/app/talk-to?agent_id=agent_0301m8pg8jz6fqpv57rm35bpqjpr
-**Demo page:** [`index.html`](index.html) (Swedish landing page with the ElevenLabs widget in Swedish; not hosted yet)
+**Talk to Saga:** https://elevenlabs.io/app/talk-to?agent_id=agent_0301m8pg8jz6fqpv57rm35bpqjpr  
+**Demo page:** https://siko43.github.io/turistagent/ (Swedish landing page with the ElevenLabs widget)  
+**Source code:** https://github.com/siko43/turistagent
 
 It is a demo: every conversation ends after 90 seconds. Bookings are real entries in a demo Cal.com calendar, and
 Cal.com rejects email addresses that cannot receive mail (such as `name@example.com`), so use an address you own.
@@ -43,7 +44,7 @@ Full transcripts of every test are in [`transcripts/`](transcripts/).
 
 ```mermaid
 flowchart LR
-    U[Customer<br/>voice or chat] <--> W[ElevenLabs widget<br/>or public talk-to page]
+    U[Customer<br/>voice or chat] <--> W[ElevenLabs widget on GitHub Pages<br/>or public talk-to page]
     W <--> A[Saga<br/>ElevenLabs agent<br/>claude-haiku-5-5]
     A --- KB[(Knowledge base<br/>2_kunskapsbas.md)]
     A -->|check_availability<br/>GET /v2/slots| C[Cal.com API v2]
