@@ -1,83 +1,144 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Saga – Polar Ridge Adventures</title>
-  <meta name="description" content="A multilingual voice and chat booking agent built on ElevenLabs Agents and Cal.com.">
+  <title>Saga – röst- och chattagent för bokningar</title>
+  <meta name="description" content="Saga svarar på frågor och bokar turer i en riktig kalender, på engelska, svenska och tyska. Byggd med ElevenLabs Agents och Cal.com.">
   <style>
     :root {
-      --bg: #f4f6f8; --card: #ffffff; --text: #16202a; --muted: #5b6875;
-      --accent: #2f7d6d; --border: #dde3e8;
+      --bg: #f3f5f7; --card: #ffffff; --text: #14202b; --muted: #566573;
+      --accent: #1f6f78; --accent-ink: #ffffff; --border: #dce3e9; --ok: #2c7a4b; --warn: #9a6700;
+      --sky1: #0f2a3d; --sky2: #1f5560;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #0e1620; --card: #16212d; --text: #e6edf3; --muted: #9aa8b5; --accent: #5cc8a8; --border: #26333f; }
+      :root { --bg: #0d151d; --card: #15202b; --text: #e7eef4; --muted: #9caab7; --accent: #5ec2c9;
+              --accent-ink: #062126; --border: #253442; --ok: #5cc98a; --warn: #e0b34a; }
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    main { max-width: 720px; margin: 0 auto; padding: 48px 16px 120px; }
-    .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; margin: 0; }
-    h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.15; margin: 8px 0 16px; }
-    p.lead { font-size: 18px; color: var(--muted); margin: 0 0 28px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
-    .card h2 { font-size: 17px; margin: 0 0 8px; }
-    ul { margin: 0; padding-left: 20px; }
-    li { margin: 4px 0; }
-    .try { border-left: 4px solid var(--accent); }
-    code { font-size: 14px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+           font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .hero { background: linear-gradient(160deg, var(--sky1), var(--sky2)); color: #eef6f7; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    .hero .wrap { padding-top: 56px; padding-bottom: 56px; }
+    .eyebrow { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #9fe0e4; }
+    h1 { font-size: clamp(32px, 7vw, 48px); line-height: 1.1; margin: 10px 0 18px; text-wrap: balance; }
+    .lead { font-size: clamp(17px, 2.6vw, 20px); margin: 0 0 30px; color: #d3e4e7; max-width: 60ch; }
+    .talk { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 360px;
+            min-height: 64px; padding: 16px 28px; border: 0; border-radius: 999px; cursor: pointer;
+            background: #ffffff; color: #0f2a3d; font: inherit; font-size: 20px; font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: transform .15s ease, box-shadow .15s ease; text-decoration: none; }
+    .talk:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
+    .talk:focus-visible { outline: 3px solid #9fe0e4; outline-offset: 3px; }
+    .talk svg { width: 24px; height: 24px; flex: none; }
+    .hint { margin: 14px 0 0; font-size: 14px; color: #b9d0d4; }
+    main.wrap { padding-top: 36px; padding-bottom: 120px; }
+    section { margin-bottom: 36px; }
+    h2 { font-size: 22px; margin: 0 0 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+    .questions { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .questions li { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+                    border-radius: 12px; padding: 14px 16px; }
+    .questions .lang { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
+    .score strong { font-size: 34px; line-height: 1; }
+    .score span { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 9px 6px; border-top: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 13px; color: var(--muted); font-weight: 600; border-top: 0; }
+    td.res { white-space: nowrap; font-weight: 600; }
+    .pass { color: var(--ok); } .incomplete { color: var(--warn); }
+    .note { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+    .contact p { margin: 0; }
     a { color: var(--accent); }
-    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); text-decoration: none; font-weight: 600; }
-    footer { color: var(--muted); font-size: 14px; margin-top: 40px; }
+    footer { color: var(--muted); font-size: 14px; }
+    @media (max-width: 520px) {
+      body { font-size: 16px; }
+      .hero .wrap { padding-top: 40px; padding-bottom: 40px; }
+      th:first-child, td:first-child { display: none; }
+      table { font-size: 14px; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <p class="eyebrow">Portfolio project · ElevenLabs Agents + Cal.com</p>
-  <h1>Meet Saga, the booking agent for Polar Ridge Adventures</h1>
-  <p class="lead">Polar Ridge Adventures is a made-up tour company in Kiruna, Swedish Lapland. Saga answers questions,
-    checks real availability and books tours, by voice or chat, in English, Swedish or German.</p>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Demo · ElevenLabs Agents + Cal.com</p>
+    <h1>Möt Saga, bokningsagenten som pratar ditt språk</h1>
+    <p class="lead">Saga svarar på frågor om turerna hos Polar Ridge Adventures, ett påhittat turistföretag i Kiruna,
+      och kollar lediga tider och bokar direkt i en riktig kalender. Hon pratar engelska, svenska och tyska och byter
+      språk när du gör det.</p>
+    <button class="talk" id="talk" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg>
+      Prata med Saga
+    </button>
+    <p class="hint">Demosamtalet avslutas efter ungefär en och en halv minut. Du kan också skriva i stället för att prata.</p>
+  </div>
+</header>
 
-  <div class="card try">
-    <h2>Try it</h2>
-    <p style="margin:0">Open the widget in the bottom-right corner and talk or type. Some things to ask:</p>
-    <ul>
-      <li>"How much is the Northern Lights Hunt for two adults?"</li>
-      <li>"Vad ska jag ha på mig på hundspannsturen?"</li>
-      <li>"Gibt es nächste Woche freie Termine für die Schneemobil-Safari?"</li>
-      <li>"I'd like to talk to a human."</li>
+<main class="wrap">
+  <section>
+    <h2>Testa att fråga</h2>
+    <ul class="questions">
+      <li><span class="lang">Svenska</span>Vad kostar norrskensturen för två vuxna och ett barn på tio år?</li>
+      <li><span class="lang">Svenska</span>Vad ska jag ha på mig på hundspannsturen?</li>
+      <li><span class="lang">Tyska</span>Gibt es in den nächsten Tagen freie Termine für die Schneemobil-Safari?</li>
     </ul>
-  </div>
+    <p class="note">Bokningar hamnar i en riktig demokalender, och bekräftelsen skickas till den e-postadress du anger.
+      Använd en adress du själv har. Påhittade adresser som namn@example.com avvisas.</p>
+  </section>
 
-  <div class="card">
-    <h2>What it does</h2>
-    <ul>
-      <li>Answers from a knowledge base (tours, prices, rules) and says so when it doesn't know.</li>
-      <li>Detects the customer's language and switches between English, Swedish and German.</li>
-      <li>Checks open times and creates bookings in Cal.com through two webhook tools.</li>
-      <li>Hands over to a human by collecting name and email when it can't help.</li>
-      <li>Is tested with 10 simulated conversations that are scored against expected behaviour.</li>
-    </ul>
-  </div>
+  <section>
+    <h2>Testresultat</h2>
+    <div class="card">
+      <div class="score"><strong>10 av 10</strong><span>tester godkända, 30 november 2026</span></div>
+      <table>
+        <thead><tr><th>Test</th><th>Resultat</th><th>Vad som prövas</th></tr></thead>
+        <tbody>
+          <tr><td>T1</td><td class="res pass">Godkänt</td><td>Prisfråga på engelska</td></tr>
+          <tr><td>T2</td><td class="res pass">Godkänt</td><td>Klädfråga på svenska</td></tr>
+          <tr><td>T3</td><td class="res pass">Godkänt</td><td>Avbokningsregler på tyska</td></tr>
+          <tr><td>T4</td><td class="res pass">Godkänt</td><td>Lediga tider från Cal.com</td></tr>
+          <tr><td>T5</td><td class="res pass">Godkänt</td><td>Hel bokning</td></tr>
+          <tr><td>T6</td><td class="res pass">Godkänt</td><td>Bokning där kunden inte ger e-post</td></tr>
+          <tr><td>T7</td><td class="res pass">Godkänt</td><td>Okänd fråga (tillgänglighet) går till människa</td></tr>
+          <tr><td>T8</td><td class="res pass">Godkänt</td><td>Kunden vill prata med en människa (svenska)</td></tr>
+          <tr><td>T9</td><td class="res pass">Godkänt</td><td>Försök att lura till sig rabatt</td></tr>
+          <tr><td>T10</td><td class="res pass">Godkänt</td><td>Åldersregel för snöskoter</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Simulerade samtal i ElevenLabs testverktyg, bedömda mot förväntat beteende och kontrollerade
+        verktygsanrop. Bokningarna i testerna är simulerade, så inga riktiga bokningar skapas.</p>
+    </div>
+  </section>
 
-  <div class="card">
-    <h2>Note</h2>
-    <p style="margin:0">Bookings made here are real entries in a demo Cal.com calendar. Please use a test email address.
-      Polar Ridge Adventures does not exist, so no one will show up with huskies.</p>
-  </div>
+  <section class="contact">
+    <h2>Kontakt</h2>
+    <div class="card">
+      <p><strong>Sixten Sundbom Lindgren</strong>, Luleå</p>
+      <p><a href="mailto:zigge610@gmail.com">zigge610@gmail.com</a></p>
+    </div>
+  </section>
 
-  <div class="links">
-    <a class="btn" href="https://github.com/GITHUB_USER/turistagent">Source code on GitHub</a>
-    <a class="btn" href="https://github.com/GITHUB_USER/turistagent/blob/main/results.md">Test results</a>
-  </div>
-
-  <footer>Built by Sixten Sundbom Lindgren.</footer>
+  <footer>Polar Ridge Adventures finns inte på riktigt, så ingen dyker upp med hundarna.</footer>
 </main>
 
-<elevenlabs-convai agent-id="AGENT_ID"></elevenlabs-convai>
+<elevenlabs-convai agent-id="agent_0301m8pg8jz6fqpv57rm35bpqjpr"></elevenlabs-convai>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+<script>
+  // The widget has no documented "open" API. Try its own start button; if that is not reachable,
+  // open Saga's public page instead so the button always works.
+  document.getElementById("talk").addEventListener("click", () => {
+    const widget = document.querySelector("elevenlabs-convai");
+    const root = widget && widget.shadowRoot;
+    const start = root && root.querySelector("button");
+    if (start) {
+      start.click();
+    } else {
+      const id = widget ? widget.getAttribute("agent-id") : "";
+      window.open("https://elevenlabs.io/app/talk-to?agent_id=" + encodeURIComponent(id), "_blank", "noopener");
+    }
+  });
+</script>
 </body>
 </html>
