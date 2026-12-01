@@ -119,7 +119,10 @@ flowchart LR
   (`interruption_mode: disable_during_tool`). ASR keywords boost the tour names (a call heard "rungspann").
 - **Latency:** on 2026-12-01 the time from the caller's silence to Saga's first audio was 1.9–3.2 s per turn:
   about 0.4 s turn detection, 1.2–1.5 s until the LLM's first token, 0.1 s TTS. The LLM also spent about 600
-  tokens on reasoning, so `reasoning_effort` is now `none`.
+  tokens on reasoning, so `reasoning_effort` is now `none`. Measured on the next test call (2026-12-01 11:25, 106 s,
+  booked on the first try): 0 reasoning tokens, 89,407 input tokens read from the prompt cache (0 before), LLM
+  first token median 0.48 s (was 1.2–1.5 s), silence to first audio median 1.6 s (0.9–2.8 s; 5.0 s on the turn
+  that waited for `create_booking`).
 - **AI disclosure:** Saga introduces herself as an AI assistant in the first message, and says she is an AI if
   anyone asks (EU AI Act, article 50).
 - **Handover:** Saga calls `request_callback`. The Worker texts the owner the guest's name, the topic and the
