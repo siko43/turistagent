@@ -47,6 +47,15 @@ def cal(method, path, version, **kwargs):
     return check(requests.request(method, CAL_BASE + path, headers=headers, timeout=30, **kwargs))
 
 
+ELKS_BASE = "https://api.46elks.com/a1"
+
+
+def elks(method, path, **kwargs):
+    """46elks API: HTTP basic auth, form-encoded bodies."""
+    auth = (env("ELKS_API_USERNAME"), env("ELKS_API_PASSWORD"))
+    return check(requests.request(method, ELKS_BASE + path, auth=auth, timeout=30, **kwargs))
+
+
 def el(method, path, **kwargs):
     headers = {"xi-api-key": env("ELEVENLABS_API_KEY")}
     return check(requests.request(method, EL_BASE + path, headers=headers, timeout=300, **kwargs))

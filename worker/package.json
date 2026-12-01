@@ -1,0 +1,12 @@
+{
+  "name": "polarridge",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}

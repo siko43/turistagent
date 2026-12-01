@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 ids.json
 .claude/
+phone_backup.json

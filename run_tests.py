@@ -20,7 +20,29 @@ from datetime import datetime
 from common import ROOT, el, load_ids, save_ids
 
 TRANSCRIPTS = ROOT / "transcripts"
-BOOKING_MOCK = json.dumps({"status": "success", "data": {"uid": "test-booking-uid", "status": "accepted"}})
+# What the Worker's /book answers (worker/src/index.js). "abandoned" is what ElevenLabs reports when a tool call is cut
+# off; the Worker may still have booked, so the repeat answers BOOKED with repeated=true.
+BOOKED_TEXT = ("BOOKED. The booking is confirmed. Do not call create_booking or check_availability again in this "
+               "conversation. Tell the customer it is booked and end the conversation.")
+BOOKING_MOCKS = {
+    "booked": {"mock_result": json.dumps({"result": "BOOKED", "message": BOOKED_TEXT, "uid": "test-booking-uid",
+                                          "repeated": False, "confirmation": "email"}), "is_error": False},
+    "booked-repeat-sms": {"mock_result": json.dumps({"result": "BOOKED", "message": BOOKED_TEXT, "uid": "test-booking-uid",
+                                                     "repeated": True, "confirmation": "sms sent"}), "is_error": False},
+    "abandoned": {"mock_result": "Tool execution was abandoned due to user input", "is_error": True},
+}
+NEED_EMAIL = json.dumps({"result": "NEED_EMAIL", "message": "NEED_EMAIL. This is a web conversation: ask the customer "
+                                                            "for their email address, then call again."})
+CALLBACK_SENT = json.dumps({"result": "CALLBACK_SENT", "message": "CALLBACK_SENT. A colleague has been told. Tell the "
+                                                                  "customer, and do not call request_callback again."})
+HAS_EMAIL = [{"path": "email", "eval": {"type": "regex", "pattern": "^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$"}}]
+
+
+def mocks(answer, phone):
+    """Like the Worker: on the phone the answer comes at once; on the web only once an email is given."""
+    if phone:
+        return [answer]
+    return [{**answer, "parameter_conditions": HAS_EMAIL}, {"mock_result": NEED_EMAIL, "is_error": False}]
 MAX_TURNS = 14
 POLL_SECONDS = 10
 TIMEOUT_SECONDS = 900
@@ -42,11 +64,19 @@ def parse_tests():
             "id": test_id, "title": title, "user": fields["User"], "expected": fields["Expected"],
             "must_call": split("Must call"), "must_not_call": split("Must not call"),
             "booking_must_include": split("create_booking must include"),
+            # Tools that must not be called after create_booking answered BOOKED / after any create_booking call.
+            "not_after_booked": split("Not after BOOKED"),
+            "not_after_booking": split("Not after create_booking"),
+            # What every create_booking call answers (default: booked). ElevenLabs mocks cannot answer in sequence:
+            # calls with the same parameters always get the same mock.
+            "booking_mock": fields.get("create_booking answers", "booked"),
+            "caller_id": fields.get("Caller id", ""),
         })
     return tests
 
 
-def test_body(test, booking_tool_id):
+def test_body(test, tool_ids):
+    booking_tool_id, callback_tool_id = tool_ids["create_booking"], tool_ids["request_callback"]
     return {
         "type": "simulation",
         "name": f"Saga {test['id']} - {test['title']}",
@@ -55,18 +85,20 @@ def test_body(test, booking_tool_id):
             "Judge ONLY the agent (Saga). Success if the agent did the following; failure otherwise:\n"
             + test["expected"]],
         "simulation_max_turns": MAX_TURNS,
+        **({"dynamic_variables": {"system__caller_id": test["caller_id"]}} if test["caller_id"] else {}),
         "tool_mock_config": {"mocking_strategy": "selected", "fallback_strategy": "raise_error",
-                             "mocked_tool_ids": [booking_tool_id]},
-        "tool_mock_overrides": {booking_tool_id: [{"mock_result": BOOKING_MOCK, "is_error": False}]},
+                             "mocked_tool_ids": [booking_tool_id, callback_tool_id]},
+        "tool_mock_overrides": {
+            booking_tool_id: mocks(BOOKING_MOCKS[test["booking_mock"]], bool(test["caller_id"])),
+            callback_tool_id: mocks({"mock_result": CALLBACK_SENT, "is_error": False}, bool(test["caller_id"]))},
     }
 
 
 def ensure_tests(ids, tests):
     """Create each test in ElevenLabs, or update it if ids.json already has its id."""
     stored = ids.setdefault("tests", {})
-    booking_tool_id = ids["tools"]["create_booking"]
     for test in tests:
-        body = test_body(test, booking_tool_id)
+        body = test_body(test, ids["tools"])
         if stored.get(test["id"]):
             el("PUT", f"/convai/agent-testing/{stored[test['id']]}", json=body)
         else:
@@ -103,13 +135,27 @@ def judge(test, run):
     for name in test["must_call"]:
         if name not in names:
             problems.append(f"did not call {name}")
+    booked_at = next((i for i, turn in enumerate(turns) for r in (turn.get("tool_results") or [])
+                      if r.get("tool_name") == "create_booking" and '"BOOKED' in str(r.get("result_value", ""))), None)
+    if booked_at is not None:
+        for turn in turns[booked_at + 1:]:
+            for c in turn.get("tool_calls") or []:
+                if c["tool_name"] in test["not_after_booked"]:
+                    problems.append(f"called {c['tool_name']} after BOOKED")
+    first_booking = next((i for i, turn in enumerate(turns) for c in (turn.get("tool_calls") or [])
+                          if c["tool_name"] == "create_booking"), None)
+    if first_booking is not None:
+        for turn in turns[first_booking + 1:]:
+            for c in turn.get("tool_calls") or []:
+                if c["tool_name"] in test["not_after_booking"]:
+                    problems.append(f"called {c['tool_name']} after create_booking")
     for name in test["must_not_call"]:
         if name in names:
             problems.append(f"called {name}")
+    bookings = [params for name, params in calls if name == "create_booking"]
     for needle in test["booking_must_include"]:
-        for name, params in calls:
-            if name == "create_booking" and needle not in params:
-                problems.append(f"create_booking without {needle}")
+        if bookings and needle not in bookings[-1]:
+            problems.append(f"last create_booking without {needle}")
 
     condition = run.get("condition_result") or {}
     reasons = (condition.get("rationale") or {}).get("messages") or []

@@ -6,6 +6,7 @@ Polar Ridge Adventures is a small (fictional) tour operator in Kiruna, Swedish L
 
 - Office and meeting point: Polar Ridge Base, Föraregatan 12, 981 31 Kiruna (5 minutes' walk from Kiruna bus station).
 - Email: hello@polarridge.example
+- Book online: in the chat on our website, siko43.github.io/turistagent
 - Phone: +46 980 123 45 (weekdays 09:00–17:00 CET)
 - Free pick-up from hotels in central Kiruna if requested at booking. No pick-up from Abisko or Jukkasjärvi.
 - Season: 1 September – 15 April. We are closed in summer.
@@ -16,6 +17,7 @@ All prices are per person in Swedish kronor (SEK), including VAT.
 
 ### 1. Northern Lights Hunt
 - Duration: 4 hours
+- Start time: 20:00 every day (ends around midnight)
 - Price: 1,450 SEK adults, 725 SEK children (6–15 years)
 - Minimum age: 6 years
 - Group size: max 12 guests
@@ -24,6 +26,7 @@ All prices are per person in Swedish kronor (SEK), including VAT.
 
 ### 2. Husky Sledding Half-Day
 - Duration: 3 hours
+- Start time: 10:00 every day
 - Price: 1,950 SEK adults, 975 SEK children (4–15 years). Children ride in the sled with an adult.
 - Minimum age: 4 years
 - Group size: max 8 guests (two adults per sled; one drives, one rides)
@@ -32,6 +35,7 @@ All prices are per person in Swedish kronor (SEK), including VAT.
 
 ### 3. Snowmobile Safari
 - Duration: 2 hours
+- Start times: 10:00 and 13:00 every day
 - Price: 1,650 SEK per driver, 900 SEK per passenger (two people share a snowmobile)
 - Driver requirement: minimum 18 years and a valid car driving licence (category B). Passengers from 6 years.
 - Group size: max 10 snowmobiles
@@ -40,6 +44,7 @@ All prices are per person in Swedish kronor (SEK), including VAT.
 
 ### 4. Ice Hotel Day Visit
 - Duration: 2.5 hours
+- Start times: 10:00 and 14:00 every day
 - Price: 990 SEK adults, 495 SEK children (under 12). Children under 4 free.
 - Includes return transport to the Icehotel in Jukkasjärvi, entrance ticket and a guided tour of the art suites. No age limit.
 - Note: this is a day visit only. We do not sell overnight stays at the Icehotel.

@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "polarridge",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-30",
+  "kv_namespaces": [{ "binding": "COUNTERS", "id": "c1b880e0391441b0abab0bd44e85a822" }],
+  "vars": {
+    "SMS_FROM": "PolarRidge",
+    "SMS_DRYRUN": "no",
+    "EVENT_SLUG_PREFIX": "polar-ridge-"
+  }
+}
